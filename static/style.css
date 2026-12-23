@@ -390,12 +390,17 @@ img { display: block; max-width: 100%; height: auto; }
   position: relative;
 }
 
+/* Room for the heart controls: a lone heart, or heart + "unlike" */
+.comment-content--actions { padding-right: 2.75rem; }
+.comment-content--wide-actions { padding-right: 6rem; }
+
 .comment-author {
   font-weight: 600;
   font-size: .78rem;
   margin-bottom: .2rem;
   color: var(--text);
   letter-spacing: .04em;
+  overflow-wrap: anywhere;
 }
 
 .comment-body {
@@ -466,6 +471,33 @@ img { display: block; max-width: 100%; height: auto; }
 
 .like-btn:hover { color: #e05555; }
 .like-btn--active { color: #e05555; }
+
+/* =========================================================
+   Comment delete (admin) — sits on the author line, above the heart
+   ========================================================= */
+.comment-delete-form {
+  position: absolute;
+  top: -.25rem;
+  right: -.25rem;
+  z-index: 2;
+}
+
+.comment-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .15s;
+}
+
+.comment-delete-btn:hover,
+.comment-delete-btn:focus-visible { color: var(--danger); }
 
 /* =========================================================
    Reply button & form

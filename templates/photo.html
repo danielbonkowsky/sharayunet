@@ -16,6 +16,28 @@
   </div>
 {% endmacro %}
 
+{# Reserves room on the right so text never runs under the heart controls #}
+{% macro comment_space(c) -%}
+  {% if c['liked'] and session.get('logged_in') %} comment-content--wide-actions{% elif c['liked'] or session.get('logged_in') %} comment-content--actions{% endif %}
+{%- endmacro %}
+
+{% macro comment_delete(c) %}
+  {% if session.get('logged_in') %}
+    <form
+      class="comment-delete-form"
+      method="post"
+      action="{{ url_for('delete_comment', photo_id=photo['id'], comment_id=c['id']) }}"
+      onsubmit="return confirm('Delete this comment{% if c['replies'] %} and all its replies{% endif %}?')"
+    >
+      <button class="comment-delete-btn" type="submit" title="Delete comment" aria-label="Delete comment">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/>
+        </svg>
+      </button>
+    </form>
+  {% endif %}
+{% endmacro %}
+
 {% block content %}
 <div class="photo-detail">
   <div class="photo-detail-img-wrap">
@@ -84,11 +106,12 @@
     <ul class="comment-list">
       {% for c in comments %}
         <li class="comment">
-          <div class="comment-content">
+          <div class="comment-content{{ comment_space(c) }}">
             <p class="comment-author">{{ c['name'] }}</p>
             <p class="comment-body">{{ c['body'] }}</p>
             <p class="comment-date">{{ c['created_at'] | to_eastern }}</p>
             {{ comment_actions(c) }}
+            {{ comment_delete(c) }}
           </div>
           <button class="reply-toggle" onclick="toggleReply(this, {{ c['id'] }})">reply</button>
           <form class="reply-form" id="reply-form-{{ c['id'] }}" method="post" action="{{ url_for('add_comment', photo_id=photo['id']) }}">
@@ -106,11 +129,12 @@
             <ul class="reply-list">
               {% for r in c['replies'] %}
                 <li class="comment comment-reply">
-                  <div class="comment-content">
+                  <div class="comment-content{{ comment_space(r) }}">
                     <p class="comment-author">{{ r['name'] }}</p>
                     <p class="comment-body">{{ r['body'] }}</p>
                     <p class="comment-date">{{ r['created_at'] | to_eastern }}</p>
                     {{ comment_actions(r) }}
+                    {{ comment_delete(r) }}
                   </div>
                   <button class="reply-toggle" onclick="toggleReply(this, {{ c['id'] }}, '@{{ r['name'] }} ')">reply</button>
                 </li>

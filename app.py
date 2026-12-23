@@ -221,6 +221,19 @@ def like_comment(photo_id, comment_id):
     return redirect(url_for("photo", photo_id=photo_id))
 
 
+@app.route("/photo/<int:photo_id>/comment/<int:comment_id>/delete", methods=["POST"])
+@login_required
+def delete_comment(photo_id, comment_id):
+    db = get_db()
+    # Replies are removed too, via ON DELETE CASCADE on parent_id
+    cursor = db.execute("DELETE FROM comments WHERE id = ? AND photo_id = ?", (comment_id, photo_id))
+    db.commit()
+    if cursor.rowcount == 0:
+        return render_template("404.html"), 404
+    flash("Comment deleted.")
+    return redirect(url_for("photo", photo_id=photo_id))
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("logged_in"):
